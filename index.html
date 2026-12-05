@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#121316">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="نورحساب">
+    <meta name="description" content="اپلیکیشن حسابداری شخصی مینیمال، منظم و مجلل">
+    <title>نورحساب | مدیریت حساب‌های شخصی</title>
+
+    <!-- PWA: manifest و آیکون‌ها (iOS فقط PNG می‌پذیرد) -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+
+    <!-- فونت وزیرمتن -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- تیلویند -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#0E0F12',
+                            900: '#121316',
+                            850: '#16181C',
+                            800: '#191B20',
+                            750: '#20232A',
+                            700: '#282C34',
+                        }
+                    },
+                    animation: {
+                        'aurora-slow': 'auroraDrift 22s ease-in-out infinite',
+                        'aurora-reverse': 'auroraDriftRev 26s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        auroraDrift: {
+                            '0%, 100%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '50%': { transform: 'translate(28px, -18px) scale(1.04)' },
+                        },
+                        auroraDriftRev: {
+                            '0%, 100%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '50%': { transform: 'translate(-24px, 22px) scale(1.03)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --accent: #D4AF37;         /* طلایی شامپاینی پیش‌فرض */
+            --accent-soft: #E5C76B;
+            --accent-rgb: 212, 175, 55;
+            --glow-strength: 0.75;
+            --base-font-size: 14px;
+        }
+
+        /* تم‌های رنگ مجلل */
+        [data-theme="champagne"] {
+            --accent: #D4AF37;
+            --accent-soft: #E5C76B;
+            --accent-rgb: 212, 175, 55;
+        }
+        [data-theme="platinum"] {
+            --accent: #CBD5E1;
+            --accent-soft: #F1F5F9;
+            --accent-rgb: 203, 213, 225;
+        }
+        [data-theme="emerald"] {
+            --accent: #34D399;
+            --accent-soft: #6EE7B7;
+            --accent-rgb: 52, 211, 153;
+        }
+        [data-theme="amber"] {
+            --accent: #F59E0B;
+            --accent-soft: #FBBF24;
+            --accent-rgb: 245, 158, 11;
+        }
+
+        html {
+            font-size: var(--base-font-size);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #121316;
+            color: #E4E6EB;
+            font-family: 'Vazirmatn', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* فاصله امن برای ناچ و نوار پایین آیفون */
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* اسکرول‌بار ظریف */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(var(--accent-rgb), 0.45);
+        }
+
+        /* هاله‌های نور محیطی بسیار ملایم (Ambient Aurora) */
+        .ambient-aurora {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(130px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: calc(0.14 * var(--glow-strength));
+            transition: background 0.9s ease, opacity 0.6s ease;
+        }
+
+        /* کارت‌های شیشه‌ای مینیمال با انعکاس نور نشانگر */
+        .luxury-surface {
+            position: relative;
+            background: rgba(25, 27, 32, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .luxury-surface::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(var(--accent-rgb), calc(0.08 * var(--glow-strength))),
+                transparent 48%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+
+        .luxury-surface:hover::before {
+            opacity: 1;
+        }
+
+        /* حاشیه نورانی ظریف برای آیتم انتخاب شده */
+        .active-account-item {
+            background: rgba(var(--accent-rgb), 0.08) !important;
+            border-color: rgba(var(--accent-rgb), 0.35) !important;
+            box-shadow: 0 8px 28px -10px rgba(0, 0, 0, 0.5),
+                        inset 0 1px 0 0 rgba(var(--accent-rgb), 0.18);
+        }
+
+        /* دکمه اصلی مجلل با رقص نور ملایم */
+        .btn-luxury {
+            position: relative;
+            background: linear-gradient(135deg, var(--accent-soft), var(--accent));
+            color: #111215;
+            font-weight: 700;
+            box-shadow: 0 4px 18px -4px rgba(var(--accent-rgb), calc(0.4 * var(--glow-strength)));
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+
+        .btn-luxury:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px -3px rgba(var(--accent-rgb), calc(0.55 * var(--glow-strength)));
+        }
+
+        .btn-luxury:active {
+            transform: scale(0.98);
+        }
+
+        .btn-luxury::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -70%;
+            width: 35%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.45), transparent);
+            transform: rotate(24deg);
+            animation: subtleSweep 5.5s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes subtleSweep {
+            0% { left: -70%; }
+            28%, 100% { left: 150%; }
+        }
+
+        /* انیمیشن مودال و کشوی ثبت تراکنش */
+        .overlay-fade {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .overlay-fade.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .sheet-scale {
+            transform: translateY(14px) scale(0.97);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.25s ease;
+        }
+        .overlay-fade.open .sheet-scale {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        /* کانواس ذرات نورانی ظریف */
+        #sparkle-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .accent-text { color: var(--accent); }
+        .accent-border { border-color: rgba(var(--accent-rgb), 0.35); }
+        .accent-bg-tint { background-color: rgba(var(--accent-rgb), 0.1); }
+    </style>
+</head>
+<body data-theme="champagne" class="selection:bg-amber-400/20 selection:text-white">
+
+    <!-- کانواس ذرات نور ظریف -->
+    <canvas id="sparkle-canvas"></canvas>
+
+    <!-- هاله‌های نور محیطی در پس‌زمینه -->
+    <div class="ambient-aurora animate-aurora-slow w-[460px] h-[460px] -top-32 -right-24" style="background: var(--accent);"></div>
+    <div class="ambient-aurora animate-aurora-reverse w-[400px] h-[400px] bottom-0 -left-24" style="background: rgba(var(--accent-rgb), 0.7);"></div>
+
+    <!-- کانتینر اعلان‌های مینیمال -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+    <!-- ===================================================================== -->
+    <!-- چیدمان اصلی برنامه: ساختار منظم دو ستونه (دسکتاپ) و تک ستونه (موبایل) -->
+    <!-- ===================================================================== -->
+    <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col min-h-screen">
+
+        <!-- نوار بالای صفحه (Header) -->
+        <header class="luxury-surface rounded-2xl px-4 sm:px-6 py-3.5 mb-5 flex items-center justify-between gap-4" onmousemove="trackGlow(event, this)">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl accent-bg-tint border accent-border flex items-center justify-center">
+                    <svg class="w-5 h-5 accent-text" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-6-9h12M6.75 7.5h10.5M6.75 16.5h10.5" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">نورحساب</h1>
+                        <span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/[0.05] text-gray-400 border border-white/[0.06]">PWA</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400 hidden sm:block">دفتر حسابداری شخصی مینیمال</p>
+                </div>
+            </div>
+
+            <!-- خلاصه تراز کل در نوار بالا -->
+            <div class="hidden md:flex items-center gap-6 px-5 py-1.5 rounded-xl bg-obsidian-900/70 border border-white/[0.05]">
+                <div class="text-center">
+                    <span class="text-[10px] text-gray-400 block">جمع مثبت‌ها (+)</span>
+                    <span id="header-positive" class="text-xs font-bold text-emerald-400 tabular-nums">۰</span>
+                </div>
+                <div class="w-px h-6 bg-white/[0.07]"></div>
+                <div class="text-center">
+                    <span class="text-[10px] text-gray-400 block">جمع منفی‌ها (-)</span>
+                    <span id="header-negative" class="text-xs font-bold text-rose-400 tabular-nums">۰</span>
+                </div>
+                <div class="w-px h-6 bg-white/[0.07]"></div>
+                <div class="text-center">
+                    <span class="text-[10px] text-gray-400 block">تراز خالص کل</span>
+                    <span id="header-net" class="text-xs font-bold text-white tabular-nums">۰</span>
+                </div>
+            </div>
+
+            <!-- میانبرهای نوار بالا -->
+            <div class="flex items-center gap-2">
+                <button id="pwa-install-btn" onclick="handleInstallClick()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-gray-200 border border-white/[0.08] text-xs font-medium transition-all" title="نصب اپلیکیشن روی دستگاه">
+                    <svg class="w-4 h-4 accent-text" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span class="hidden sm:inline">نصب اپ</span>
+                </button>
+
+                <button onclick="openSettingsModal()" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-gray-300 border border-white/[0.07] transition-all" title="تنظیمات">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+
+                <button onclick="openPersonModal(event)" class="btn-luxury px-3.5 sm:px-4 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>شخص جدید</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- خلاصه آماری موبایل (فقط در صفحه‌های کوچک) -->
+        <div class="grid grid-cols-3 gap-2 mb-4 md:hidden">
+            <div class="luxury-surface rounded-xl p-2.5 text-center">
+                <span class="text-[10px] text-gray-400 block">جمع مثبت (+)</span>
+                <span id="mob-positive" class="text-xs font-bold text-emerald-400 tabular-nums mt-0.5 block">۰</span>
+            </div>
+            <div class="luxury-surface rounded-xl p-2.5 text-center">
+                <span class="text-[10px] text-gray-400 block">جمع منفی (-)</span>
+                <span id="mob-negative" class="text-xs font-bold text-rose-400 tabular-nums mt-0.5 block">۰</span>
+            </div>
+            <div class="luxury-surface rounded-xl p-2.5 text-center">
+                <span class="text-[10px] text-gray-400 block">تراز کل</span>
+                <span id="mob-net" class="text-xs font-bold text-white tabular-nums mt-0.5 block">۰</span>
+            </div>
+        </div>
+
+        <!-- فضای کاری اصلی دو ستونه -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-start">
+
+            <!-- ستون راست (۵ ستون): فهرست اشخاص و جستجو -->
+            <aside id="sidebar-panel" class="lg:col-span-5 xl:col-span-4 luxury-surface rounded-2xl p-4 flex flex-col gap-3.5" onmousemove="trackGlow(event, this)">
+                <!-- جستجوی جمع‌وجور -->
+                <div class="relative">
+                    <svg class="w-4 h-4 text-gray-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" id="search-input" oninput="renderSidebar()" placeholder="جستجوی نام یا یادداشت..." class="w-full bg-obsidian-900/90 border border-white/[0.07] focus:border-white/25 rounded-xl py-2.5 pr-10 pl-3 text-xs text-white placeholder-gray-500 outline-none transition-colors">
+                </div>
+
+                <!-- تب‌های فیلتر فقط بر اساس مثبت (+) و منفی (-) -->
+                <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-obsidian-900/80 border border-white/[0.05]">
+                    <button onclick="setFilter('all')" data-filter="all" class="filter-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all bg-white/[0.09] text-white">همه</button>
+                    <button onclick="setFilter('positive')" data-filter="positive" class="filter-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all text-gray-400 hover:text-emerald-300">مثبت (+)</button>
+                    <button onclick="setFilter('negative')" data-filter="negative" class="filter-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all text-gray-400 hover:text-rose-300">منفی (-)</button>
+                    <button onclick="setFilter('zero')" data-filter="zero" class="filter-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all text-gray-400 hover:text-gray-200">صفر</button>
+                </div>
+
+                <!-- لیست اسکرول‌شونده اشخاص -->
+                <div id="people-list" class="space-y-2 max-h-[62vh] overflow-y-auto pl-0.5">
+                    <!-- آیتم‌ها با جاوااسکریپت ساخته می‌شوند -->
+                </div>
+            </aside>
+
+            <!-- ستون چپ (۷ یا ۸ ستون): میز کار حساب شخص انتخاب‌شده -->
+            <section id="workspace-panel" class="hidden lg:block lg:col-span-7 xl:col-span-8">
+                <!-- حالت عدم انتخاب شخص -->
+                <div id="no-selection-view" class="luxury-surface rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[420px]">
+                    <div class="w-12 h-12 rounded-2xl accent-bg-tint border accent-border flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6 accent-text" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-sm font-bold text-white mb-1">یک حساب را از فهرست انتخاب کنید</h2>
+                    <p class="text-xs text-gray-400 max-w-xs leading-relaxed">برای مشاهده مانده حساب، یادداشت‌ها و ثبت تراکنش مثبت یا منفی، روی نام شخص مورد نظر کلیک کنید.</p>
+                </div>
+
+                <!-- نمای فعال حساب شخص -->
+                <div id="active-account-view" class="hidden space-y-4">
+                    
+                    <!-- کارت هدر شخص + مانده حساب + میانبرهای یکپارچه -->
+                    <div class="luxury-surface rounded-2xl p-5" onmousemove="trackGlow(event, this)">
+                        <!-- دکمه بازگشت در موبایل -->
+                        <button onclick="backToMobileList()" class="lg:hidden mb-3 inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                            <span>بازگشت به فهرست اشخاص</span>
+                        </button>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.06]">
+                            <div class="flex items-center gap-3.5">
+                                <div id="ws-avatar" class="w-11 h-11 rounded-xl accent-bg-tint border accent-border flex items-center justify-center text-base font-bold accent-text shrink-0">
+                                    م
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h2 id="ws-name" class="text-base sm:text-lg font-bold text-white">نام شخص</h2>
+                                        <button onclick="editActivePerson()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.06] transition-colors" title="ویرایش مشخصات و یادداشت">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                            </svg>
+                                        </button>
+                                        <button onclick="confirmDeleteActivePerson()" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="حذف شخص">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <p id="ws-phone" class="text-xs text-gray-400 mt-0.5 tabular-nums"></p>
+                                </div>
+                            </div>
+
+                            <!-- نمایش مانده حساب با تراز دقیق ارقام -->
+                            <div class="sm:text-left bg-obsidian-900/70 px-4 py-2.5 rounded-xl border border-white/[0.06]">
+                                <span class="text-[11px] text-gray-400 block">مانده حساب فعلی</span>
+                                <div id="ws-balance" class="text-lg sm:text-xl font-extrabold tabular-nums mt-0.5" dir="ltr">۰</div>
+                            </div>
+                        </div>
+
+                        <!-- یادداشت پین‌شده شخص (در صورت وجود) -->
+                        <div id="ws-note-banner" class="hidden mt-3.5 px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs text-gray-300">
+                                <svg class="w-4 h-4 accent-text shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                <span id="ws-note-text"></span>
+                            </div>
+                            <button onclick="editActivePerson()" class="text-[11px] accent-text hover:underline shrink-0">ویرایش</button>
+                        </div>
+
+                        <!-- نوار میانبر یکپارچه و هوشمند ثبت تراکنش (بازطراحی اساسی) -->
+                        <div class="mt-4 pt-1">
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button onclick="openTransactionDrawer('positive')" class="group py-3 px-4 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 hover:border-emerald-400/50 text-emerald-300 transition-all flex items-center justify-center gap-2 text-xs font-bold">
+                                    <span class="w-5 h-5 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-300 group-hover:scale-110 transition-transform">+</span>
+                                    <span>افزایش موجودی / واریز</span>
+                                </button>
+
+                                <button onclick="openTransactionDrawer('negative')" class="group py-3 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 hover:border-rose-400/50 text-rose-300 transition-all flex items-center justify-center gap-2 text-xs font-bold">
+                                    <span class="w-5 h-5 rounded-lg bg-rose-500/20 flex items-center justify-center text-rose-300 group-hover:scale-110 transition-transform">−</span>
+                                    <span>کاهش موجودی / برداشت</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- دفتر ثبت تراکنش‌ها (Transaction Ledger) -->
+                    <div class="luxury-surface rounded-2xl p-5" onmousemove="trackGlow(event, this)">
+                        <div class="flex items-center justify-between mb-3.5">
+                            <h3 class="text-xs font-bold text-gray-300">ریز گردش حساب و یادداشت‌ها</h3>
+                            <span id="ws-tx-count" class="text-[11px] text-gray-400 tabular-nums">۰ مورد</span>
+                        </div>
+
+                        <div id="ws-tx-list" class="space-y-2 max-h-[45vh] overflow-y-auto pl-0.5">
+                            <!-- ردیف‌های تراکنش اینجا رندر می‌شوند -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- کشوی یکپارچه ثبت تراکنش (+ مثبت / - منفی) -->
+    <!-- ===================================================================== -->
+    <div id="tx-drawer-modal" class="overlay-fade fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="sheet-scale bg-obsidian-800 border border-white/10 rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-white/[0.07]">
+                <h3 class="text-sm font-bold text-white">ثبت تراکنش جدید</h3>
+                <button onclick="closeOverlay('tx-drawer-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.06] transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- سوئیچ دوقلوی مینیمال (مثبت / منفی) -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-obsidian-900 border border-white/[0.06] mb-4">
+                <button type="button" id="pill-positive" onclick="switchTxDirection('positive')" class="py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                    <span>+</span>
+                    <span>افزایش / واریز</span>
+                </button>
+                <button type="button" id="pill-negative" onclick="switchTxDirection('negative')" class="py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                    <span>−</span>
+                    <span>کاهش / برداشت</span>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-medium text-gray-400 mb-1.5">مبلغ (<span class="unit-label">تومان</span>)</label>
+                    <input type="text" inputmode="numeric" id="tx-amount-input" oninput="onAmountTyped(this)" placeholder="0" class="w-full bg-obsidian-900 border border-white/10 focus:border-white/30 rounded-xl px-4 py-3 text-lg font-bold text-white tabular-nums outline-none transition-colors text-left" dir="ltr">
+                    <div id="tx-words-preview" class="text-[11px] accent-text mt-1.5 min-h-[1rem]"></div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-medium text-gray-400 mb-1.5">یادداشت (اختیاری)</label>
+                    <input type="text" id="tx-note-input" placeholder="شرح کوتاه بابت این مبلغ..." class="w-full bg-obsidian-900 border border-white/10 focus:border-white/30 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-gray-500 outline-none transition-colors">
+                </div>
+
+                <button type="button" id="tx-confirm-btn" onclick="commitTransaction(event)" class="w-full py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2">
+                    <span id="tx-confirm-label">ثبت مبلغ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- مودال افزودن / ویرایش شخص -->
+    <!-- ===================================================================== -->
+    <div id="person-modal" class="overlay-fade fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="sheet-scale bg-obsidian-800 border border-white/10 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-white/[0.07]">
+                <h3 id="person-modal-heading" class="text-sm font-bold text-white">افزودن شخص جدید</h3>
+                <button onclick="closeOverlay('person-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.06] transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form onsubmit="handleSavePerson(event)" class="space-y-3.5">
+                <input type="hidden" id="person-id-field">
+                <div>
+                    <label class="block text-[11px] font-medium text-gray-400 mb-1">نام و نام خانوادگی <span class="text-rose-400">*</span></label>
+                    <input type="text" id="person-name-field" required placeholder="مثلاً: امیرحسین شریفی" class="w-full bg-obsidian-900 border border-white/10 focus:border-white/30 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-gray-400 mb-1">شماره تماس (اختیاری)</label>
+                    <input type="tel" id="person-phone-field" placeholder="09120000000" class="w-full bg-obsidian-900 border border-white/10 focus:border-white/30 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none text-left tabular-nums" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-gray-400 mb-1">یادداشت ثابت حساب (اختیاری)</label>
+                    <textarea id="person-note-field" rows="2" placeholder="توضیحات کلی درباره این شخص..." class="w-full bg-obsidian-900 border border-white/10 focus:border-white/30 rounded-xl px-3.5 py-2 text-xs text-white outline-none resize-none"></textarea>
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="submit" id="person-submit-btn" class="btn-luxury flex-1 py-2.5 rounded-xl text-xs">ذخیره</button>
+                    <button type="button" onclick="closeOverlay('person-modal')" class="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-gray-300 text-xs font-medium">انصراف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- مودال تنظیمات و راهنمای نصب PWA -->
+    <!-- ===================================================================== -->
+    <div id="settings-modal" class="overlay-fade fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="sheet-scale bg-obsidian-800 border border-white/10 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl my-auto max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-white/[0.07]">
+                <h3 class="text-sm font-bold text-white">تنظیمات و امکانات</h3>
+                <button onclick="closeOverlay('settings-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.06] transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-5 text-xs">
+                <!-- اندازه قلم متعادل -->
+                <div>
+                    <label class="block text-gray-400 font-medium mb-2">اندازه نوشته‌ها</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setPref('fontSize', '13px')" id="pref-font-13px" class="pref-font py-2 rounded-xl border font-medium transition-all">ظریف (۱۳)</button>
+                        <button onclick="setPref('fontSize', '14px')" id="pref-font-14px" class="pref-font py-2 rounded-xl border font-medium transition-all">استاندارد (۱۴)</button>
+                        <button onclick="setPref('fontSize', '15.5px')" id="pref-font-15.5px" class="pref-font py-2 rounded-xl border font-medium transition-all">متوسط (۱۵.۵)</button>
+                    </div>
+                </div>
+
+                <!-- طیف رنگ نور و تزئینات -->
+                <div>
+                    <label class="block text-gray-400 font-medium mb-2">طیف نوری رابط کاربری</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setPref('theme', 'champagne')" id="pref-theme-champagne" class="pref-theme py-2 px-3 rounded-xl border flex items-center gap-2 font-medium transition-all">
+                            <span class="w-3 h-3 rounded-full bg-[#D4AF37]"></span>
+                            <span>طلایی شامپاینی</span>
+                        </button>
+                        <button onclick="setPref('theme', 'platinum')" id="pref-theme-platinum" class="pref-theme py-2 px-3 rounded-xl border flex items-center gap-2 font-medium transition-all">
+                            <span class="w-3 h-3 rounded-full bg-[#CBD5E1]"></span>
+                            <span>نقره‌ای پلاتینی</span>
+                        </button>
+                        <button onclick="setPref('theme', 'emerald')" id="pref-theme-emerald" class="pref-theme py-2 px-3 rounded-xl border flex items-center gap-2 font-medium transition-all">
+                            <span class="w-3 h-3 rounded-full bg-[#34D399]"></span>
+                            <span>زمردی ملایم</span>
+                        </button>
+                        <button onclick="setPref('theme', 'amber')" id="pref-theme-amber" class="pref-theme py-2 px-3 rounded-xl border flex items-center gap-2 font-medium transition-all">
+                            <span class="w-3 h-3 rounded-full bg-[#F59E0B]"></span>
+                            <span>کهربایی گرم</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شدت هاله‌های نور -->
+                <div>
+                    <label class="block text-gray-400 font-medium mb-2">شدت هاله و انعکاس نور</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setPref('glow', 0)" id="pref-glow-0" class="pref-glow py-2 rounded-xl border font-medium transition-all">خاموش</button>
+                        <button onclick="setPref('glow', 0.75)" id="pref-glow-0.75" class="pref-glow py-2 rounded-xl border font-medium transition-all">ملایم</button>
+                        <button onclick="setPref('glow', 1.3)" id="pref-glow-1.3" class="pref-glow py-2 rounded-xl border font-medium transition-all">درخشان</button>
+                    </div>
+                </div>
+
+                <!-- واحد پول -->
+                <div>
+                    <label class="block text-gray-400 font-medium mb-2">واحد پول</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button onclick="setPref('currency', 'تومان')" id="pref-curr-تومان" class="pref-curr py-2 rounded-xl border font-medium transition-all">تومان</button>
+                        <button onclick="setPref('currency', 'ریال')" id="pref-curr-ریال" class="pref-curr py-2 rounded-xl border font-medium transition-all">ریال</button>
+                        <button onclick="setPref('currency', 'دلار')" id="pref-curr-دلار" class="pref-curr py-2 rounded-xl border font-medium transition-all">دلار</button>
+                        <button onclick="setPref('currency', 'یورو')" id="pref-curr-یورو" class="pref-curr py-2 rounded-xl border font-medium transition-all">یورو</button>
+                    </div>
+                </div>
+
+                <!-- بخش نصب PWA -->
+                <div class="p-3.5 rounded-xl bg-obsidian-900/90 border border-white/[0.06] space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-white">نصب اپلیکیشن (PWA)</span>
+                        <span class="text-[10px] accent-text bg-white/[0.04] px-2 py-0.5 rounded">آماده نصب</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400 leading-relaxed">
+                        این برنامه به صورت PWA طراحی شده است. در مرورگر موبایل گزینه <span class="text-gray-200">«افزودن به صفحه اصلی» (Add to Home Screen)</span> را بزنید تا همانند اپلیکیشن مستقل اجرا شود.
+                    </p>
+                </div>
+
+                <!-- پشتیبان‌گیری و مدیریت داده -->
+                <div class="pt-2 border-t border-white/[0.07] space-y-2">
+                    <label class="block text-gray-400 font-medium">پشتیبان‌گیری و خروجی</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="downloadJSON()" class="py-2.5 px-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-gray-200 font-medium transition-all">بکاپ فایل</button>
+                        <button onclick="downloadCSV()" class="py-2.5 px-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-gray-200 font-medium transition-all">خروجی اکسل</button>
+                        <label class="py-2.5 px-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-gray-200 font-medium transition-all text-center cursor-pointer">
+                            بازیابی فایل
+                            <input type="file" accept=".json" onchange="uploadJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                    <button onclick="confirmClearAllData()" class="w-full py-2 rounded-xl text-rose-400 hover:bg-rose-500/10 text-[11px] font-medium transition-all mt-1">
+                        پاک کردن تمام داده‌ها و شروع از صفر
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- مودال تاییدیه اختصاصی -->
+    <!-- ===================================================================== -->
+    <div id="confirm-dialog" class="overlay-fade fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="sheet-scale bg-obsidian-800 border border-white/10 rounded-2xl w-full max-w-xs p-5 shadow-2xl text-center">
+            <h4 id="confirm-heading" class="text-sm font-bold text-white mb-1.5">تایید عملیات</h4>
+            <p id="confirm-body" class="text-xs text-gray-400 mb-5 leading-relaxed">آیا از انجام این کار مطمئن هستید؟</p>
+            <div class="flex gap-2">
+                <button id="confirm-accept" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition-colors">تایید</button>
+                <button onclick="closeOverlay('confirm-dialog')" class="flex-1 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-gray-300 text-xs font-medium transition-colors">انصراف</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           ۱. پیکربندی خودکار PWA (Manifest + Service Worker)
+           ========================================================================== */
+        (function setupPWA() {
+            if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('sw.js').catch(() => {});
+                });
+            }
+        })();
+
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('pwa-install-btn');
+            if (btn) {
+                btn.classList.remove('hidden');
+                btn.classList.add('inline-flex');
+            }
+        });
+
+        function handleInstallClick() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then(() => {
+                    deferredInstallPrompt = null;
+                });
+            } else {
+                openSettingsModal();
+            }
+        }
+
+        /* ==========================================================================
+           ۲. مدیریت وضعیت و ذخیره‌سازی (State)
+           ========================================================================== */
+        const DATA_KEY = 'noorhesab_luxury_accounts_v2';
+        const PREF_KEY = 'noorhesab_luxury_prefs_v2';
+
+        let prefs = {
+            theme: 'champagne',
+            fontSize: '14px',
+            glow: 0.75,
+            currency: 'تومان'
+        };
+
+        let accounts = [];
+        let selectedAccountId = null;
+        let filterMode = 'all'; // 'all' | 'positive' | 'negative' | 'zero'
+        let currentTxDir = 'positive'; // 'positive' | 'negative'
+
+        const initialDemoAccounts = [
+            {
+                id: 'acc_1',
+                name: 'امیرحسین شریفی',
+                phone: '09123456789',
+                note: 'حساب پروژه طراحی و اجرا',
+                transactions: [
+                    { id: 'tx_101', dir: 'positive', amount: 18500000, note: 'واریز مرحله اول قرارداد', date: '۱۴۰۴/۰۹/۱۰ - ۱۱:۱۵' },
+                    { id: 'tx_102', dir: 'negative', amount: 4200000, note: 'برداشت بابت تجهیزات', date: '۱۴۰۴/۰۹/۱۲ - ۱۶:۴۰' }
+                ]
+            },
+            {
+                id: 'acc_2',
+                name: 'سارا کاظمی',
+                phone: '09359876543',
+                note: 'تسویه ماهانه',
+                transactions: [
+                    { id: 'tx_103', dir: 'negative', amount: 6500000, note: 'پرداخت علی‌الحساب', date: '۱۴۰۴/۰۹/۱۱ - ۰۹:۳۰' }
+                ]
+            },
+            {
+                id: 'acc_3',
+                name: 'رضا محمدی',
+                phone: '',
+                note: 'حساب مشترک',
+                transactions: [
+                    { id: 'tx_104', dir: 'positive', amount: 3000000, note: 'واریز اولیه', date: '۱۴۰۴/۰۹/۰۵ - ۱۴:۰۰' },
+                    { id: 'tx_105', dir: 'negative', amount: 3000000, note: 'تسویه کامل', date: '۱۴۰۴/۰۹/۱۴ - ۱۸:۲۰' }
+                ]
+            }
+        ];
+
+        function initStorage() {
+            try {
+                const savedPrefs = localStorage.getItem(PREF_KEY);
+                if (savedPrefs) prefs = { ...prefs, ...JSON.parse(savedPrefs) };
+
+                const savedAccounts = localStorage.getItem(DATA_KEY);
+                if (savedAccounts) {
+                    accounts = JSON.parse(savedAccounts);
+                } else {
+                    accounts = initialDemoAccounts;
+                    persistAccounts();
+                }
+            } catch (e) {
+                accounts = initialDemoAccounts;
+            }
+        }
+
+        function persistAccounts() {
+            try {
+                localStorage.setItem(DATA_KEY, JSON.stringify(accounts));
+            } catch (e) {}
+        }
+
+        function persistPrefs() {
+            try {
+                localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+            } catch (e) {}
+        }
+
+        /* ==========================================================================
+           ۳. جلوه‌های نوری ظریف (Cursor Sheen & Micro-Sparkles)
+           ========================================================================== */
+        function trackGlow(e, el) {
+            const rect = el.getBoundingClientRect();
+            el.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            el.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        }
+
+        const canvas = document.getElementById('sparkle-canvas');
+        const ctx = canvas.getContext('2d');
+        let sparkles = [];
+
+        function syncCanvasSize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', syncCanvasSize);
+
+        class MicroSparkle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 4.2 + 1.2;
+                this.vx = Math.cos(angle) * velocity;
+                this.vy = Math.sin(angle) * velocity;
+                this.radius = Math.random() * 2.4 + 0.8;
+                this.life = 1;
+                this.decay = Math.random() * 0.025 + 0.018;
+                this.color = color;
+            }
+            step() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vx *= 0.94;
+                this.vy *= 0.94;
+                this.life -= this.decay;
+            }
+            render() {
+                if (this.life <= 0) return;
+                ctx.save();
+                ctx.globalAlpha = this.life * 0.85;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function emitSparkles(x, y, color, count = 24) {
+            if (prefs.glow <= 0) return;
+            for (let i = 0; i < count; i++) {
+                sparkles.push(new MicroSparkle(x, y, color));
+            }
+        }
+
+        function sparkleLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                sparkles[i].step();
+                sparkles[i].render();
+                if (sparkles[i].life <= 0) sparkles.splice(i, 1);
+            }
+            requestAnimationFrame(sparkleLoop);
+        }
+
+        /* ==========================================================================
+           ۴. ابزارهای فرمت اعداد و تاریخ
+           ========================================================================== */
+        function toFaDigits(val) {
+            const fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return String(val).replace(/\d/g, d => fa[d]);
+        }
+
+        function toEnDigits(str) {
+            return String(str)
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        }
+
+        function formatCurrency(num, withUnit = true) {
+            const abs = Math.abs(Math.round(num));
+            const formatted = toFaDigits(abs.toLocaleString('en-US'));
+            return withUnit ? `${formatted} ${prefs.currency}` : formatted;
+        }
+
+        function formatSignedCurrency(num, withUnit = true) {
+            if (num > 0) return `+${formatCurrency(num, withUnit)}`;
+            if (num < 0) return `-${formatCurrency(num, withUnit)}`;
+            return formatCurrency(0, withUnit);
+        }
+
+        function getCurrentFaDate() {
+            try {
+                const now = new Date();
+                const d = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+                const t = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(now);
+                return `${d} - ${t}`;
+            } catch (e) {
+                return toFaDigits(new Date().toLocaleDateString());
+            }
+        }
+
+        function amountToPersianText(num) {
+            if (!num || isNaN(num) || num <= 0) return '';
+            if (num > 999999999999999) return 'مبلغ بسیار بزرگ';
+            const ones = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+            const teens = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+            const tens = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+            const hundreds = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+            const scales = ['', 'هزار', 'میلیون', 'میلیارد', 'هزار میلیارد'];
+
+            const convertChunk = (n) => {
+                const res = [];
+                const h = Math.floor(n / 100);
+                const r = n % 100;
+                if (h) res.push(hundreds[h]);
+                if (r >= 10 && r < 20) res.push(teens[r - 10]);
+                else {
+                    const t = Math.floor(r / 10);
+                    const o = r % 10;
+                    if (t) res.push(tens[t]);
+                    if (o) res.push(ones[o]);
+                }
+                return res.join(' و ');
+            };
+
+            const parts = [];
+            let idx = 0;
+            let temp = Math.floor(num);
+            while (temp > 0) {
+                const chunk = temp % 1000;
+                if (chunk > 0) {
+                    const words = convertChunk(chunk);
+                    parts.unshift(scales[idx] ? `${words} ${scales[idx]}` : words);
+                }
+                temp = Math.floor(temp / 1000);
+                idx++;
+            }
+            return `${parts.join(' و ')} ${prefs.currency}`;
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        /* ==========================================================================
+           ۵. محاسبات و رندر رابط کاربری
+           ========================================================================== */
+        function getAccountBalance(acc) {
+            if (!acc || !acc.transactions) return 0;
+            return acc.transactions.reduce((total, tx) => {
+                return tx.dir === 'positive' ? total + Number(tx.amount) : total - Number(tx.amount);
+            }, 0);
+        }
+
+        function updateGlobalSummary() {
+            let sumPos = 0;
+            let sumNeg = 0;
+
+            accounts.forEach(acc => {
+                const bal = getAccountBalance(acc);
+                if (bal > 0) sumPos += bal;
+                else if (bal < 0) sumNeg += Math.abs(bal);
+            });
+
+            const net = sumPos - sumNeg;
+
+            document.getElementById('header-positive').textContent = `+${formatCurrency(sumPos, false)}`;
+            document.getElementById('header-negative').textContent = `-${formatCurrency(sumNeg, false)}`;
+            document.getElementById('mob-positive').textContent = `+${formatCurrency(sumPos, false)}`;
+            document.getElementById('mob-negative').textContent = `-${formatCurrency(sumNeg, false)}`;
+
+            const netFormatted = formatSignedCurrency(net, false);
+            const netClass = net > 0 ? 'text-emerald-400' : net < 0 ? 'text-rose-400' : 'text-gray-200';
+
+            const hNet = document.getElementById('header-net');
+            const mNet = document.getElementById('mob-net');
+            hNet.textContent = netFormatted;
+            hNet.className = `text-xs font-bold tabular-nums ${netClass}`;
+            mNet.textContent = netFormatted;
+            mNet.className = `text-xs font-bold tabular-nums mt-0.5 block ${netClass}`;
+        }
+
+        function setFilter(mode) {
+            filterMode = mode;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                if (btn.dataset.filter === mode) {
+                    btn.className = 'filter-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all bg-white/[0.1] text-white shadow-sm';
+                } else {
+                    btn.className = 'filter-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all text-gray-400 hover:text-gray-200';
+                }
+            });
+            renderSidebar();
+        }
+
+        function renderSidebar() {
+            updateGlobalSummary();
+            const listEl = document.getElementById('people-list');
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+
+            const filtered = accounts.filter(acc => {
+                const bal = getAccountBalance(acc);
+                if (filterMode === 'positive' && bal <= 0) return false;
+                if (filterMode === 'negative' && bal >= 0) return false;
+                if (filterMode === 'zero' && bal !== 0) return false;
+
+                if (q) {
+                    const inName = acc.name.toLowerCase().includes(q);
+                    const inNote = (acc.note || '').toLowerCase().includes(q);
+                    const inPhone = (acc.phone || '').includes(toEnDigits(q));
+                    return inName || inNote || inPhone;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="py-10 text-center text-xs text-gray-500">
+                        موردی یافت نشد
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(acc => {
+                const bal = getAccountBalance(acc);
+                const isSelected = acc.id === selectedAccountId;
+                const initial = acc.name.trim().charAt(0) || '•';
+                const balColor = bal > 0 ? 'text-emerald-400' : bal < 0 ? 'text-rose-400' : 'text-gray-400';
+
+                return `
+                    <div onclick="selectAccount('${acc.id}')" class="p-3 rounded-xl border border-white/[0.05] bg-obsidian-900/50 hover:bg-white/[0.04] cursor-pointer transition-all flex items-center justify-between gap-3 ${isSelected ? 'active-account-item' : ''}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.07] flex items-center justify-center text-xs font-bold ${isSelected ? 'accent-text accent-border' : 'text-gray-300'} shrink-0">
+                                ${initial}
+                            </div>
+                            <div class="truncate">
+                                <div class="text-xs font-bold text-white truncate">${escapeHTML(acc.name)}</div>
+                                <div class="text-[11px] text-gray-500 truncate mt-0.5">${acc.note ? escapeHTML(acc.note) : 'بدون یادداشت'}</div>
+                            </div>
+                        </div>
+                        <div class="text-left shrink-0">
+                            <div class="text-xs font-bold tabular-nums ${balColor}" dir="ltr">${formatSignedCurrency(bal, false)}</div>
+                            <div class="text-[10px] text-gray-500 mt-0.5">${prefs.currency}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectAccount(id) {
+            selectedAccountId = id;
+            renderSidebar();
+            renderWorkspace();
+
+            // مدیریت نمایش ریسپانسیو در موبایل
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar-panel').classList.add('hidden');
+                document.getElementById('workspace-panel').classList.remove('hidden');
+            }
+        }
+
+        function backToMobileList() {
+            selectedAccountId = null;
+            document.getElementById('workspace-panel').classList.add('hidden');
+            document.getElementById('sidebar-panel').classList.remove('hidden');
+            renderSidebar();
+        }
+
+        function renderWorkspace() {
+            const noSel = document.getElementById('no-selection-view');
+            const activeView = document.getElementById('active-account-view');
+
+            const acc = accounts.find(a => a.id === selectedAccountId);
+            if (!acc) {
+                noSel.classList.remove('hidden');
+                activeView.classList.add('hidden');
+                return;
+            }
+
+            noSel.classList.add('hidden');
+            activeView.classList.remove('hidden');
+
+            document.getElementById('ws-avatar').textContent = acc.name.trim().charAt(0) || '•';
+            document.getElementById('ws-name').textContent = acc.name;
+
+            const phoneEl = document.getElementById('ws-phone');
+            if (acc.phone) {
+                phoneEl.textContent = toFaDigits(acc.phone);
+                phoneEl.classList.remove('hidden');
+            } else {
+                phoneEl.classList.add('hidden');
+            }
+
+            const noteBanner = document.getElementById('ws-note-banner');
+            if (acc.note) {
+                document.getElementById('ws-note-text').textContent = acc.note;
+                noteBanner.classList.remove('hidden');
+            } else {
+                noteBanner.classList.add('hidden');
+            }
+
+            const bal = getAccountBalance(acc);
+            const balEl = document.getElementById('ws-balance');
+            balEl.textContent = formatSignedCurrency(bal, true);
+            balEl.className = `text-lg sm:text-xl font-extrabold tabular-nums mt-0.5 ${bal > 0 ? 'text-emerald-400' : bal < 0 ? 'text-rose-400' : 'text-gray-200'}`;
+
+            // رندر لیست تراکنش‌ها
+            const txListEl = document.getElementById('ws-tx-list');
+            const txs = acc.transactions || [];
+            document.getElementById('ws-tx-count').textContent = `${toFaDigits(txs.length)} تراکنش`;
+
+            if (txs.length === 0) {
+                txListEl.innerHTML = `
+                    <div class="py-10 text-center text-xs text-gray-500 border border-dashed border-white/[0.06] rounded-xl">
+                        هنوز تراکنشی برای این حساب ثبت نشده است
+                    </div>
+                `;
+                return;
+            }
+
+            txListEl.innerHTML = txs.map(tx => {
+                const isPos = tx.dir === 'positive';
+                const sign = isPos ? '+' : '−';
+                const colorClass = isPos ? 'text-emerald-400' : 'text-rose-400';
+                const badgeBg = isPos ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+
+                return `
+                    <div class="p-3 rounded-xl bg-obsidian-900/60 border border-white/[0.05] hover:border-white/[0.1] transition-all flex items-center justify-between gap-3 group">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-7 h-7 rounded-lg border ${badgeBg} flex items-center justify-center text-xs font-bold shrink-0">
+                                ${sign}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-medium text-gray-200 truncate">${tx.note ? escapeHTML(tx.note) : (isPos ? 'افزایش موجودی' : 'کاهش موجودی')}</div>
+                                <div class="text-[10px] text-gray-500 mt-0.5 tabular-nums">${tx.date}</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="text-xs sm:text-sm font-bold tabular-nums ${colorClass}" dir="ltr">
+                                ${isPos ? '+' : '-'}${formatCurrency(tx.amount, true)}
+                            </span>
+                            <button onclick="confirmDeleteTx('${tx.id}')" class="opacity-60 group-hover:opacity-100 p-1.5 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition-all" title="حذف">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ==========================================================================
+           ۶. کشوی ثبت تراکنش (+ مثبت / - منفی)
+           ========================================================================== */
+        function openTransactionDrawer(direction = 'positive') {
+            if (!selectedAccountId) return;
+            document.getElementById('tx-amount-input').value = '';
+            document.getElementById('tx-words-preview').textContent = '';
+            document.getElementById('tx-note-input').value = '';
+            switchTxDirection(direction);
+            openOverlay('tx-drawer-modal');
+            setTimeout(() => document.getElementById('tx-amount-input').focus(), 180);
+        }
+
+        function switchTxDirection(dir) {
+            currentTxDir = dir;
+            const posPill = document.getElementById('pill-positive');
+            const negPill = document.getElementById('pill-negative');
+            const confirmBtn = document.getElementById('tx-confirm-btn');
+            const confirmLbl = document.getElementById('tx-confirm-label');
+
+            if (dir === 'positive') {
+                posPill.className = 'py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
+                negPill.className = 'py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-gray-400 hover:text-gray-200';
+                confirmBtn.className = 'w-full py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 shadow-lg shadow-emerald-500/20';
+                confirmLbl.textContent = 'ثبت افزایش موجودی (+)';
+            } else {
+                negPill.className = 'py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-rose-500/20 text-rose-300 border border-rose-500/35';
+                posPill.className = 'py-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-gray-400 hover:text-gray-200';
+                confirmBtn.className = 'w-full py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-rose-500 hover:bg-rose-400 text-white shadow-lg shadow-rose-500/20';
+                confirmLbl.textContent = 'ثبت کاهش موجودی (−)';
+            }
+        }
+
+        function onAmountTyped(input) {
+            const clean = toEnDigits(input.value).replace(/[^\d]/g, '');
+            if (!clean) {
+                input.value = '';
+                document.getElementById('tx-words-preview').textContent = '';
+                return;
+            }
+            const val = parseInt(clean, 10);
+            input.value = val.toLocaleString('en-US');
+            document.getElementById('tx-words-preview').textContent = amountToPersianText(val);
+        }
+
+        function commitTransaction(e) {
+            const acc = accounts.find(a => a.id === selectedAccountId);
+            if (!acc) return;
+
+            const clean = toEnDigits(document.getElementById('tx-amount-input').value).replace(/[^\d]/g, '');
+            const amount = parseInt(clean, 10);
+            if (!amount || amount <= 0) {
+                notify('لطفاً مبلغ معتبری وارد کنید', 'error');
+                return;
+            }
+
+            const note = document.getElementById('tx-note-input').value.trim();
+            acc.transactions.unshift({
+                id: 'tx_' + Date.now(),
+                dir: currentTxDir,
+                amount,
+                note,
+                date: getCurrentFaDate()
+            });
+
+            persistAccounts();
+            renderSidebar();
+            renderWorkspace();
+            closeOverlay('tx-drawer-modal');
+
+            const rect = e.currentTarget.getBoundingClientRect();
+            const sparkColor = currentTxDir === 'positive' ? '#34D399' : '#FB7185';
+            emitSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, sparkColor, 26);
+
+            notify(`${currentTxDir === 'positive' ? '+' : '−'} ${formatCurrency(amount)} ثبت شد`);
+        }
+
+        function confirmDeleteTx(txId) {
+            const acc = accounts.find(a => a.id === selectedAccountId);
+            if (!acc) return;
+            openConfirmDialog('حذف تراکنش', 'این ردیف از حساب حذف و مانده مجدداً محاسبه می‌شود.', () => {
+                acc.transactions = acc.transactions.filter(t => t.id !== txId);
+                persistAccounts();
+                renderSidebar();
+                renderWorkspace();
+                notify('تراکنش حذف شد');
+            });
+        }
+
+        /* ==========================================================================
+           ۷. مدیریت اشخاص (افزودن / ویرایش / حذف)
+           ========================================================================== */
+        function openPersonModal(e) {
+            if (e) {
+                const r = e.currentTarget.getBoundingClientRect();
+                const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+                emitSparkles(r.left + r.width / 2, r.top + r.height / 2, accent, 20);
+            }
+            document.getElementById('person-id-field').value = '';
+            document.getElementById('person-modal-heading').textContent = 'افزودن شخص جدید';
+            document.getElementById('person-name-field').value = '';
+            document.getElementById('person-phone-field').value = '';
+            document.getElementById('person-note-field').value = '';
+            openOverlay('person-modal');
+            setTimeout(() => document.getElementById('person-name-field').focus(), 180);
+        }
+
+        function editActivePerson() {
+            const acc = accounts.find(a => a.id === selectedAccountId);
+            if (!acc) return;
+            document.getElementById('person-id-field').value = acc.id;
+            document.getElementById('person-modal-heading').textContent = 'ویرایش مشخصات و یادداشت';
+            document.getElementById('person-name-field').value = acc.name;
+            document.getElementById('person-phone-field').value = acc.phone || '';
+            document.getElementById('person-note-field').value = acc.note || '';
+            openOverlay('person-modal');
+        }
+
+        function handleSavePerson(e) {
+            e.preventDefault();
+            const id = document.getElementById('person-id-field').value;
+            const name = document.getElementById('person-name-field').value.trim();
+            const phone = document.getElementById('person-phone-field').value.trim();
+            const note = document.getElementById('person-note-field').value.trim();
+
+            if (!name) return;
+
+            if (id) {
+                const idx = accounts.findIndex(a => a.id === id);
+                if (idx !== -1) {
+                    accounts[idx].name = name;
+                    accounts[idx].phone = phone;
+                    accounts[idx].note = note;
+                    persistAccounts();
+                    renderSidebar();
+                    renderWorkspace();
+                    notify('تغییرات ذخیره شد');
+                }
+            } else {
+                const newAcc = {
+                    id: 'acc_' + Date.now(),
+                    name,
+                    phone,
+                    note,
+                    transactions: []
+                };
+                accounts.unshift(newAcc);
+                persistAccounts();
+                selectAccount(newAcc.id);
+                notify(`حساب «${name}» ایجاد شد`);
+            }
+            closeOverlay('person-modal');
+        }
+
+        function confirmDeleteActivePerson() {
+            const acc = accounts.find(a => a.id === selectedAccountId);
+            if (!acc) return;
+            openConfirmDialog(
+                `حذف «${acc.name}»`,
+                'تمام سوابق و تراکنش‌های این شخص حذف خواهند شد.',
+                () => {
+                    accounts = accounts.filter(a => a.id !== selectedAccountId);
+                    persistAccounts();
+                    selectedAccountId = null;
+                    if (window.innerWidth < 1024) {
+                        backToMobileList();
+                    } else {
+                        renderSidebar();
+                        renderWorkspace();
+                    }
+                    notify('حساب حذف شد');
+                }
+            );
+        }
+
+        /* ==========================================================================
+           ۸. تنظیمات و خروجی‌ها
+           ========================================================================== */
+        function syncPrefsUI() {
+            document.body.setAttribute('data-theme', prefs.theme);
+            document.documentElement.style.setProperty('--base-font-size', prefs.fontSize);
+            document.documentElement.style.setProperty('--glow-strength', prefs.glow);
+
+            document.querySelectorAll('.unit-label').forEach(el => el.textContent = prefs.currency);
+
+            document.querySelectorAll('.pref-font').forEach(btn => {
+                const active = btn.id === `pref-font-${prefs.fontSize}`;
+                btn.className = `pref-font py-2 rounded-xl border font-medium transition-all ${active ? 'accent-bg-tint accent-border text-white' : 'bg-obsidian-900 border-white/[0.07] text-gray-400'}`;
+            });
+
+            document.querySelectorAll('.pref-theme').forEach(btn => {
+                const active = btn.id === `pref-theme-${prefs.theme}`;
+                btn.className = `pref-theme py-2 px-3 rounded-xl border flex items-center gap-2 font-medium transition-all ${active ? 'accent-bg-tint accent-border text-white' : 'bg-obsidian-900 border-white/[0.07] text-gray-400'}`;
+            });
+
+            document.querySelectorAll('.pref-glow').forEach(btn => {
+                const active = btn.id === `pref-glow-${prefs.glow}`;
+                btn.className = `pref-glow py-2 rounded-xl border font-medium transition-all ${active ? 'accent-bg-tint accent-border text-white' : 'bg-obsidian-900 border-white/[0.07] text-gray-400'}`;
+            });
+
+            document.querySelectorAll('.pref-curr').forEach(btn => {
+                const active = btn.id === `pref-curr-${prefs.currency}`;
+                btn.className = `pref-curr py-2 rounded-xl border font-medium transition-all ${active ? 'accent-bg-tint accent-border text-white' : 'bg-obsidian-900 border-white/[0.07] text-gray-400'}`;
+            });
+        }
+
+        function openSettingsModal() {
+            syncPrefsUI();
+            openOverlay('settings-modal');
+        }
+
+        function setPref(key, val) {
+            prefs[key] = val;
+            persistPrefs();
+            syncPrefsUI();
+            renderSidebar();
+            renderWorkspace();
+        }
+
+        function downloadJSON() {
+            const payload = JSON.stringify({ app: 'NoorHesab', version: 2, accounts }, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `noorhesab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            notify('فایل پشتیبان ذخیره شد');
+        }
+
+        function downloadCSV() {
+            let csv = '\uFEFFنام شخص,شماره تماس,یادداشت حساب,جهت تراکنش,مبلغ,واحد,یادداشت تراکنش,تاریخ\n';
+            accounts.forEach(a => {
+                if (!a.transactions.length) {
+                    csv += `"${a.name}","${a.phone || ''}","${a.note || ''}","-",0,"${prefs.currency}","",""\n`;
+                } else {
+                    a.transactions.forEach(t => {
+                        const dirTxt = t.dir === 'positive' ? 'مثبت (+)' : 'منفی (-)';
+                        csv += `"${a.name}","${a.phone || ''}","${a.note || ''}","${dirTxt}",${t.amount},"${prefs.currency}","${t.note || ''}","${t.date}"\n`;
+                    });
+                }
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `noorhesab-report-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            notify('خروجی اکسل آماده شد');
+        }
+
+        function uploadJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data && Array.isArray(data.accounts)) {
+                        accounts = data.accounts;
+                        persistAccounts();
+                        selectedAccountId = null;
+                        renderSidebar();
+                        renderWorkspace();
+                        closeOverlay('settings-modal');
+                        notify('اطلاعات با موفقیت بازیابی شد');
+                    } else {
+                        notify('فایل نامعتبر است', 'error');
+                    }
+                } catch (err) {
+                    notify('خطا در خواندن فایل', 'error');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function confirmClearAllData() {
+            openConfirmDialog('پاکسازی کامل داده‌ها', 'تمام اشخاص و تراکنش‌ها پاک می‌شوند و برنامه خالی می‌شود.', () => {
+                accounts = [];
+                persistAccounts();
+                selectedAccountId = null;
+                renderSidebar();
+                renderWorkspace();
+                closeOverlay('settings-modal');
+                notify('تمام اطلاعات پاک شد');
+            });
+        }
+
+        /* ==========================================================================
+           ۹. کنترل پنجره‌ها و اعلان‌ها
+           ========================================================================== */
+        function openOverlay(id) {
+            document.getElementById(id).classList.add('open');
+        }
+
+        function closeOverlay(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function openConfirmDialog(title, body, onAccept) {
+            document.getElementById('confirm-heading').textContent = title;
+            document.getElementById('confirm-body').textContent = body;
+            document.getElementById('confirm-accept').onclick = () => {
+                closeOverlay('confirm-dialog');
+                onAccept();
+            };
+            openOverlay('confirm-dialog');
+        }
+
+        function notify(msg, type = 'ok') {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const dot = type === 'error' ? 'bg-rose-400' : 'bg-emerald-400';
+            el.className = 'pointer-events-auto bg-obsidian-800/95 border border-white/10 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-medium text-gray-100 backdrop-blur-md transform transition-all duration-300 translate-y-3 opacity-0';
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${dot} shrink-0"></span><span>${escapeHTML(msg)}</span>`;
+            box.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-3', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('translate-y-3', 'opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 2800);
+        }
+
+        window.onload = function() {
+            syncCanvasSize();
+            sparkleLoop();
+            initStorage();
+            syncPrefsUI();
+            renderSidebar();
+            // انتخاب خودکار اولین شخص در دسکتاپ برای نمای منظم و آماده
+            if (window.innerWidth >= 1024 && accounts.length > 0) {
+                selectAccount(accounts[0].id);
+            }
+        };
+    </script>
+</body>
+</html>
