@@ -1,4 +1,4 @@
-const VERSION = 'noorhesab-v3';
+const VERSION = 'noorhesab-v4';
 const SHELL = ['./', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
